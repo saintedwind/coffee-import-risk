@@ -34,12 +34,14 @@ def explain_failures(monthly,deal,frame):
 def paired_loss_sensitivity(frame,baseline='gbm',repeats=1000,seed=81):
     if repeats<10: raise ValueError('Need at least 10 repeats')
     wide=frame.pivot(index='origin',columns='method',values='quantile_loss').sort_index()
-    rng=np.random.default_rng(seed);results={}
+    results={}
     for name in wide:
         if name==baseline: continue
         delta=(wide[name]-wide[baseline]).dropna().to_numpy();n=len(delta)
         if n<2: continue
         # Two-origin blocks retain short-range dependence; ranges are exploratory.
+        # Restart per comparison so unrelated methods cannot alter its range.
+        rng=np.random.default_rng(seed)
         starts=rng.integers(0,n-1,size=(repeats,(n+1)//2))
         ids=(starts[...,None]+np.arange(2)).reshape(repeats,-1)[:,:n]
         means=delta[ids].mean(axis=1)
