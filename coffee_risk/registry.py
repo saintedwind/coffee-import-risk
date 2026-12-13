@@ -6,6 +6,8 @@ import pandas as pd
 
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
 def register(folder,payload):
+    # Keep the returned record identical to the stored JSON after caller edits.
+    payload=json.loads(canonical(payload))
     now=datetime.now(timezone.utc)
     target=pd.Timestamp(payload['target_month'])
     if target.to_period('M').end_time.date()<=now.date(): raise ValueError('Cannot register a forecast for a completed target month')
