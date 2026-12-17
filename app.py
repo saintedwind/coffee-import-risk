@@ -57,11 +57,12 @@ if snapshot_path.exists() and st.sidebar.button("Load reviewed benchmark snapsho
         st.session_state['date_'+key]=datetime.fromisoformat(snapshot['sources'][key]['observation_date']).date()
     st.session_state['manual_usd_irr']=2710000.
     st.session_state['manual_usd_irr_toman']=271000.
+    st.session_state['date_usd_irr']=datetime(2026, 10, 27).date()
     st.session_state['source_usd_irr']='User-reported FX scenario on 2026-10-27; not executable quote'
     st.session_state['mode_usd_irr']='Illustrative / manual'
     st.session_state['sale_IRR']=30000000.
     st.session_state['sale_toman']=3000000.
-    st.sidebar.info('Dated monthly benchmark, current user FX scenario, other costs still illustrative. This does not fetch today’s prices.')
+    st.sidebar.info('Dated monthly benchmark, user FX scenario dated 2026-10-27, other costs still illustrative. This does not fetch today’s prices.')
 st.session_state.setdefault('quotes', {})
 st.session_state.setdefault('series', {})
 st.session_state.setdefault('fetch_errors', {})

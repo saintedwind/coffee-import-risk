@@ -143,3 +143,13 @@ class AppTests(unittest.TestCase):
         app.selectbox(key='input_stage').set_value('roasted').run()
         self.assertEqual(len(app.exception),0)
         self.assertTrue(any('FRED benchmarks are green' in x.value for x in app.error))
+
+    def test_snapshot_replaces_previous_fx_observation_date(self):
+        from datetime import date
+
+        app = AppTest.from_file(str(Path(__file__).parents[1] / 'app.py'), default_timeout=30).run()
+        app.date_input(key='date_usd_irr').set_value(date(2025, 1, 1)).run()
+        app.button(key='load_reviewed_snapshot').click().run()
+        self.assertFalse(list(app.exception))
+        self.assertEqual(app.date_input(key='date_usd_irr').value, date(2026, 10, 27))
+        self.assertEqual(app.number_input(key='manual_usd_irr').value, 2710000)
