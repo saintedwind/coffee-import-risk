@@ -33,7 +33,15 @@ def explain_failures(monthly,deal,frame):
 
 def paired_loss_sensitivity(frame,baseline='gbm',repeats=1000,seed=81):
     if repeats<10: raise ValueError('Need at least 10 repeats')
+    # Matching forecast origins alone cannot establish a common outcome.
+    for field in ('target', 'realized_loss'):
+        if field in frame and (frame[field].isna().any() or
+                               frame.groupby('origin')[field].nunique().gt(1).any()):
+            raise ValueError(f'Expected one non-missing {field} per origin')
+    label = 'GBM' if baseline == 'gbm' else baseline
     wide=frame.pivot(index='origin',columns='method',values='quantile_loss').sort_index()
+    if baseline not in wide:
+        raise ValueError(f'Unknown baseline method: {baseline}')
     results={}
     for name in wide:
         if name==baseline: continue
@@ -46,5 +54,5 @@ def paired_loss_sensitivity(frame,baseline='gbm',repeats=1000,seed=81):
         ids=(starts[...,None]+np.arange(2)).reshape(repeats,-1)[:,:n]
         means=delta[ids].mean(axis=1)
         results[name]={'mean_loss_difference':float(delta.mean()),'resampled_p025_p975':np.quantile(means,[.025,.975]).tolist(),
-                       'origins':n,'interpretation':'Positive means worse than GBM. Exploratory block-resampling range, not independent holdout evidence.'}
+                       'origins':n,'interpretation':f'Positive means worse than {label}. Exploratory block-resampling range, not independent holdout evidence.'}
     return results
